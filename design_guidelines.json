@@ -1,0 +1,151 @@
+{
+  "typography": {
+    "headings": {
+      "font_family": "Manrope, sans-serif",
+      "strategy": "Soft Utility - approachable yet authoritative. Use tracking-tight for H1/H2."
+    },
+    "body": {
+      "font_family": "'IBM Plex Sans', sans-serif",
+      "strategy": "Clean, readable for dense data tables and analytics."
+    },
+    "scale": {
+      "H1": "text-4xl sm:text-5xl font-semibold tracking-tight",
+      "H2": "text-2xl sm:text-3xl font-medium tracking-tight",
+      "H3": "text-xl font-medium",
+      "H4": "text-lg font-medium",
+      "body": "text-base",
+      "small_accent": "text-xs uppercase tracking-[0.2em] font-medium"
+    },
+    "rules": [
+      "NEVER use Inter, Roboto, or Open Sans for headings.",
+      "NEVER use Space Grotesk (Forbidden).",
+      "Line height: leading-none for headers, leading-relaxed for body.",
+      "Overlines/Labels MUST be Uppercase + Tiny + Wide Spacing."
+    ]
+  },
+  "colors": {
+    "archetype": "ARCHETYPE 1: ORGANIC & EARTHY",
+    "theme": "Light theme preferred to represent approachability and calm in an educational setting.",
+    "backgrounds": {
+      "page": "#F9F8F6",
+      "surface": "#FFFFFF",
+      "surface_hover": "#F2F0EB"
+    },
+    "primary": {
+      "default": "#4C6085",
+      "hover": "#3A4A6B",
+      "text_on_primary": "#FFFFFF"
+    },
+    "accents": {
+      "risk_high": "#E06D53",
+      "risk_borderline": "#C68767",
+      "on_track": "#4A7C59",
+      "moss": "#4A7C59",
+      "terracotta": "#E06D53",
+      "clay": "#C68767",
+      "sky": "#87B2C7"
+    },
+    "text": {
+      "primary": "#1A1A1A",
+      "secondary": "#595959",
+      "disabled": "#A6A6A6"
+    },
+    "borders": {
+      "default": "#E5E3DB"
+    },
+    "rules": [
+      "NO teal green or teal blue (#1B93A4) for dashboards (Forbidden).",
+      "Use Tinted Grey rule: no pure #000000 or #808080. Text primary is #1A1A1A (tinted warm).",
+      "Hover states must be a lighter/darker hue of the active state with higher contrast.",
+      "No full-screen gradients. Texture > Gloss."
+    ]
+  },
+  "visual_enhancers": {
+    "surfaces": "Neumorphism (The Tactile Variant) mixed with Grid Borders (The Technical Look). Mix soft shadows with sharp 1px borders (border-black/5) to ground widgets. Never use transparent background under content.",
+    "shadows": "sm: shadow-sm, md: shadow-[0_4px_20px_rgba(0,0,0,0.05)], lg: shadow-[0_8px_30px_rgba(0,0,0,0.08)]",
+    "radii": "Subtle roundness, max 8px border-radius (rounded-lg). Child radius must be concentric."
+  },
+  "component_name": [
+    "Shadcn UI: Card (customized to be flat, rectangular with 1px border), Table, Dialog, Select, Dropdown Menu, Calendar, Tabs, Form, Input, Button, Badge.",
+    "Recharts: for Data Visualization (Risk distribution donut, grades histogram, absences vs risk scatter).",
+    "Sonner: for Toast Notifications."
+  ],
+  "grids": {
+    "strategy": "High Density Grid (For Dashboards / Analytics). Goal: Density, Data Correlation, Scanability.",
+    "base_grid": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4",
+    "gap": "gap-4 or gap-6",
+    "span_logic": {
+      "Summary_KPI": "col-span-1 (Single metric, e.g., Total Students, At-Risk Count)",
+      "Primary_Chart": "col-span-2 row-span-2 or col-span-3 (Main prediction chart/histogram)",
+      "List_Feed": "col-span-1 row-span-2 (Tall narrow lists, e.g., Early alerts / recommendations)"
+    },
+    "rules": [
+      "Every pixel must be utilized. Use h-full on children.",
+      "Mobile-First: Always start with grid-cols-1.",
+      "Grid items MUST be direct children of the grid container."
+    ]
+  },
+  "layouts": {
+    "navigation": "Collapsible Left-Sidebar (trend in 2026 SaaS). Sidebar must have a solid background (#F9F8F6 or #FFFFFF) and 1px right border. Sticky Top Header with user profile and quick actions.",
+    "dashboard_pattern": "F-Pattern Layout with Progressive Disclosure. Place the 'North Star' metric (e.g., At-Risk Students Count) in the top-left quadrant.",
+    "spacing": "Generous Spacing inside containers. Padding: p-4 to p-6 inside cards. Section gaps: py-8.",
+    "forms": "Add Student form should be in a Dialog (Shadcn) or a dedicated slide-out panel, logically grouping features (Academic, Personal, Absences)."
+  },
+  "motion": {
+    "strategy": "Minimalist — use micro-interactions for feedback.",
+    "hover_states": "Slight lift (-translate-y-[2px]) on cards, subtle shadow increase.",
+    "transitions": "transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease. NO 'transition: all'.",
+    "lists": "Staggered entrance animations for student list items using framer-motion (if applicable)."
+  },
+  "accessibility": {
+    "contrast": "Minimum 4.5:1 for text below 18px. Ensure Terracotta and Moss Green meet APCA standards against off-white backgrounds.",
+    "focus": "Focus rings must be visible. focus:ring-2 focus:ring-primary/50 focus:outline-none.",
+    "testing": "All interactive/key elements MUST have data-testid attributes (e.g., data-testid='student-list-item', data-testid='add-student-btn')."
+  },
+  "media": {
+    "icons": "Phosphor Icons (@phosphor-icons/react) for dense dashboard layouts. Duotone weight for elegance.",
+    "images": "Use images sparingly in a dashboard, mostly for user avatars or empty states."
+  },
+  "3d_libraries": {
+    "strategy": "Not required for this dense analytical dashboard. Stick to 2D data visualizations (Recharts) for clarity and performance."
+  },
+  "image_urls": {
+    "teacher_avatar": {
+      "url": "https://images.unsplash.com/photo-1758685848404-5b2bf607b38d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwxfHx0ZWFjaGVyJTIwc21pbGluZyUyMGNsYXNzcm9vbSUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MzU3NzY1NXww&ixlib=rb-4.1.0&q=85",
+      "description": "Smiling male teacher portrait for the user profile avatar in the header/sidebar."
+    },
+    "empty_state_classroom": {
+      "url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwyfHxzdHVkZW50cyUyMGxlYXJuaW5nJTIwbW9kZXJuJTIwY2xhc3Nyb29tfGVufDB8fHx8MTc4MzU3NzY1NHww&ixlib=rb-4.1.0&q=85",
+      "description": "Group of students in modern classroom. Use for a welcome banner or empty state background for 'No At-Risk Students'."
+    },
+    "university_logo": {
+      "url": "https://images.pexels.com/photos/37653655/pexels-photo-37653655.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Modern building with logo. Can be used in a login screen background."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Install specific fonts: @fontsource/manrope and @fontsource/ibm-plex-sans.",
+    "Install @phosphor-icons/react and recharts.",
+    "Implement the 'North Star' metric layout: At-Risk count MUST be prominent top-left.",
+    "Use Shadcn UI deeply: Table for the student list, Dialog for 'Add Student', Badges for Risk levels.",
+    "Ensure 'At Risk' is Terracotta (#E06D53), 'Borderline' is Clay (#C68767), 'On Track' is Moss (#4A7C59).",
+    "Student Profile must show a breakdown of feature contributions (why they are at risk) using horizontal bar charts or progress bars.",
+    "AI Recommendations panel should look distinct (maybe a soft #F9F8F6 card with a subtle 1px border and a Phosphor 'Sparkle' icon)."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Do not converge toward generic, 'on distribution' outputs. Avoid the 'AI slop' aesthetic.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters ONLY when necessary and with borders.",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements.",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Prioritize using pre-existing components from src/components/ui when applicable.",
+    "Use sonner for toasts, located in /app/src/components/ui/sonner.tsx (or .js).",
+    "Missing categories (especially logos) = NEVER use placeholder text. Use provided image URLs."
+  ]
+}
