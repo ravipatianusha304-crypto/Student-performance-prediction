@@ -78,6 +78,19 @@ class PredictionRequest(StudentFeatures):
     pass
 
 
+class GradeEntryCreate(BaseModel):
+    week_of: str  # ISO date (yyyy-mm-dd) representing start of week
+    grade: float = Field(ge=0, le=20, description="Weekly grade on 0-20 scale")
+    attendance_pct: Optional[int] = Field(default=None, ge=0, le=100)
+    assignment_score: Optional[int] = Field(default=None, ge=0, le=100)
+    notes: Optional[str] = None
+
+
+class GradeEntry(GradeEntryCreate):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -258,6 +271,72 @@ async def dashboard_stats():
         "top_at_risk": top_at_risk,
         "model_accuracy": ml_model.accuracy,
     }
+
+
+# ---------------------------------------------------------------------------
+# Grade trend / weekly tracking
+# ---------------------------------------------------------------------------
+
+def _summarize_trend(entries: list[dict]) -> dict:
+    if not entries:
+        return {"count": 0, "average": 0, "latest": 0, "delta": 0, "direction": "flat"}
+    sorted_e = sorted(entries, key=lambda e: e["week_of"])
+    grades = [e["grade"] for e in sorted_e]
+    average = round(sum(grades) / len(grades), 2)
+    latest = grades[-1]
+    previous = grades[-2] if len(grades) > 1 else latest
+    delta = round(latest - previous, 2)
+    if len(grades) >= 3:
+        # slope between first-third and last-third averages
+        third = max(1, len(grades) // 3)
+        first_avg = sum(grades[:third]) / third
+        last_avg = sum(grades[-third:]) / third
+        slope = last_avg - first_avg
+    else:
+        slope = delta
+    if slope > 0.5:
+        direction = "up"
+    elif slope < -0.5:
+        direction = "down"
+    else:
+        direction = "flat"
+    return {
+        "count": len(grades),
+        "average": average,
+        "latest": latest,
+        "delta": delta,
+        "direction": direction,
+        "min": min(grades),
+        "max": max(grades),
+    }
+
+
+@api.get("/students/{student_id}/trend")
+async def get_trend(student_id: str):
+    await _fetch_student(student_id)
+    entries = await db.grade_entries.find(
+        {"student_id": student_id}, {"_id": 0, "student_id": 0}
+    ).sort("week_of", 1).to_list(500)
+    return {"entries": entries, "summary": _summarize_trend(entries)}
+
+
+@api.post("/students/{student_id}/trend")
+async def add_trend_entry(student_id: str, payload: GradeEntryCreate):
+    await _fetch_student(student_id)
+    entry = GradeEntry(**payload.model_dump()).model_dump()
+    doc = {**entry, "student_id": student_id}
+    await db.grade_entries.insert_one(doc)
+    return entry
+
+
+@api.delete("/students/{student_id}/trend/{entry_id}")
+async def delete_trend_entry(student_id: str, entry_id: str):
+    res = await db.grade_entries.delete_one(
+        {"student_id": student_id, "id": entry_id}
+    )
+    if res.deleted_count == 0:
+        raise HTTPException(404, detail="Entry not found")
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------------------

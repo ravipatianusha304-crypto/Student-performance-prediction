@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import RiskBadge from "@/components/RiskBadge";
 import { RISK_STYLES } from "@/lib/constants";
 import { ArrowLeft, Sparkles, TrendingDown, TrendingUp, Wand2 } from "lucide-react";
+import TrendPanel from "@/components/TrendPanel";
 
 const StatRow = ({ label, value }) => (
   <div className="flex justify-between text-sm py-2 border-b border-[#F2F0EB] last:border-0">
@@ -210,6 +211,9 @@ export default function StudentDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Historical trend */}
+      <TrendPanel studentId={student.id} />
     </div>
   );
 }
