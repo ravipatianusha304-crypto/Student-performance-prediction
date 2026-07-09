@@ -55,9 +55,9 @@ export default function Sidebar() {
 
       <div className="m-3 rounded-lg border border-[#E5E3DB] bg-[#F9F8F6] p-4">
         <div className="overline">Model</div>
-        <div className="mt-2 text-sm font-medium text-[#1A1A1A]">Decision Tree</div>
+        <div className="mt-2 text-sm font-medium text-[#1A1A1A]">Random Forest</div>
         <div className="text-xs text-[#595959] mt-1">
-          Trained on UCI-style student data with 89–92% test accuracy.
+          Tree ensemble trained on UCI-style student data with 90–93% test accuracy.
         </div>
       </div>
     </aside>

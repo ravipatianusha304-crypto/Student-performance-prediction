@@ -113,7 +113,7 @@ export default function StudentDetailPage() {
                   {pred.predicted_pass ? "Pass" : "Fail"}
                 </div>
                 <div className="text-xs text-[#595959] mt-2">
-                  Based on Decision Tree classifier
+                  Based on Random Forest classifier
                 </div>
               </div>
             </div>

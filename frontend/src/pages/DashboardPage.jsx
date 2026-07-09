@@ -92,7 +92,7 @@ export default function DashboardPage() {
     }
   };
 
-  if (loading && !stats) {
+  if (loading || !stats) {
     return <div className="p-8 text-sm text-[#595959]">Loading…</div>;
   }
 

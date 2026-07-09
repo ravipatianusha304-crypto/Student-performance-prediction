@@ -114,7 +114,7 @@ async def model_info():
         "features": FEATURE_NAMES,
         "feature_labels": FEATURE_LABELS,
         "feature_importances": ml_model.feature_importances_,
-        "algorithm": "DecisionTreeClassifier (sklearn)",
+        "algorithm": "RandomForestClassifier (sklearn, decision-tree ensemble)",
         "target": "pass (G3 >= 10)",
     }
 
@@ -369,7 +369,7 @@ DEMO_STUDENTS = [
 
 
 @api.post("/seed")
-async def seed_demo_students(reset: bool = True):
+async def seed_demo_students(reset: bool = False):
     if reset:
         await db.students.delete_many({})
     created = []

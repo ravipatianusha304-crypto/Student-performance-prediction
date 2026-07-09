@@ -28,13 +28,13 @@ export default function ModelInsightsPage() {
               <div>
                 <div className="overline">Algorithm</div>
                 <div className="font-display text-lg font-semibold tracking-tight mt-2">
-                  Decision Tree
+                  Random Forest
                 </div>
               </div>
               <Cpu className="h-4 w-4 text-[#4C6085]" />
             </div>
             <p className="text-xs text-[#595959] mt-2">
-              Classifier from scikit-learn, mirroring the reference notebook.
+              Tree ensemble from scikit-learn — a robust extension of the reference notebook's Decision Tree.
             </p>
           </CardContent>
         </Card>
