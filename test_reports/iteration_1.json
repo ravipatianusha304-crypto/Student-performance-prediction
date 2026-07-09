@@ -1,0 +1,66 @@
+{
+  "summary": "First e2e test of ScholarPulse Student Performance Prediction app. Ran 13 pytest backend cases (all pass sequentially) covering root/model info, predict, seed, students CRUD (list/filter/search/create/get/update/delete), dashboard stats, and AI recommendations (Emergent LLM Claude Sonnet 4.6 returned ~1KB plan in ~10s). Ran Playwright coverage across Dashboard, Students list, Student detail (incl. AI generation), Add student, Quick Predict, and Model Insights — all critical flows work.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "GET /api/model/info",
+        "issue": "Response field `algorithm` is hardcoded to 'DecisionTreeClassifier (sklearn)' but the trained model is actually RandomForestClassifier (see ml_model.py line 115). This label leaks into the Model Insights page and Student Detail page ('Based on Decision Tree classifier'), misrepresenting the algorithm to users."
+      },
+      {
+        "endpoint": "POST /api/seed",
+        "issue": "Default `reset=True` deletes ALL students on every call. The dashboard 'Load sample data' button calls it without params, so any user-added students would be wiped whenever a teacher clicks that button. Consider defaulting reset=False or gating destructive reset behind an explicit query flag."
+      },
+      {
+        "endpoint": "n/a (test infra)",
+        "issue": "Running pytest with the default xdist parallel workers causes intermittent failure in test_create_get_update_delete because the session-scoped `seeded` fixture (POST /api/seed with reset=True) wipes the DB concurrently from another worker. Tests pass 100% when run with `-n 0`. Same test suite is safe as regression when run serially."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ModelInsightsPage / StudentDetailPage / Sidebar footer",
+        "issue": "UI labels 'Decision Tree' / 'Based on Decision Tree classifier' / 'MODEL: Decision Tree' shown to users, but backend actually uses RandomForestClassifier. Sourced from /api/model/info `algorithm` string. Should be updated for accuracy.",
+        "selector": "Model Insights 'ALGORITHM' card, Student detail OUTCOME card, Sidebar MODEL footer",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Dashboard",
+        "issues": [
+          "Recharts logs multiple console warnings 'The width(-1) and height(-1) of chart should be greater than 0' at initial render (transient before layout settles). Harmless but noisy; consider setting `minWidth`/`minHeight` on ResponsiveContainer to silence.",
+          "Risk-distribution donut renders very small (visibly ~40px) because the parent card content leaves limited vertical room for the pie at outer radius 80 — donut appears clipped/tiny in the screenshot."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Update /api/model/info `algorithm` string (server.py L117) to reflect RandomForestClassifier, and also update the sidebar/Model Insights/Student detail wording accordingly (or fetch the algorithm string from ml_model rather than hardcoding).",
+    "Make POST /api/seed non-destructive by default (default reset=False) or require explicit `reset=true` query param — currently the dashboard 'Load sample data' button always wipes user-added students.",
+    "Consider setting explicit min height/width on Recharts ResponsiveContainer to prevent width(-1)/height(-1) warnings on first render; also review donut sizing on the Risk distribution card so it doesn't render clipped."
+  ],
+  "critical_code_review_comments": [
+    "server.py line 117: `algorithm` field is hardcoded and out of sync with actual trained model class in ml_model.py.",
+    "server.py POST /seed with `reset: bool = True` default is destructive; UI seed button passes no arg so any real data is wiped.",
+    "DashboardPage.jsx line 95-97: `if (loading && !stats) return <Loading/>` — if the initial /dashboard/stats request fails, `loading` becomes false but `stats` stays null, causing subsequent access `stats.total_students` (line 99) to throw. Add a null-guard/error state fallback.",
+    "ml_model.py declares both `self.model` (RandomForest) and unused `self.single_tree` (never assigned). Dead attribute — remove.",
+    "server.py delete endpoint returns `{ok: true}` with 200 but list route sort by created_at won't handle a possible empty DB gracefully; low risk."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_api.py"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "N/A — no auth in this app",
+  "seed_data_creation": "12 demo students seeded via POST /api/seed at start of backend tests and reused for frontend tests. Also created one TEST_UI_Student via the Add Student UI flow (not cleaned up — teacher may re-seed to reset).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with `-n 0` (no xdist parallelism) to avoid the /seed reset race between session-scoped fixtures. All 13 tests pass serially. Frontend testids in place: kpi-at-risk/kpi-total/kpi-pass-rate/kpi-attendance, students-search, filter-high|borderline|on_track, student-row-{id}, delete-student-{id}, input-name/email/class, submit-student-btn, generate-recommendations-btn, recommendations-content, predict-result, model-accuracy, seed-btn, top-risk-item-{id}. Emergent LLM (Claude Sonnet 4.6) recommendations endpoint works and returns non-empty markdown in ~5-10s.",
+  "rca of the issue": "No functional bugs found. Two minor semantic issues: (a) algorithm label mismatch between backend response (DecisionTreeClassifier) and actual trained model (RandomForestClassifier) — pure string mismatch in server.py L117; (b) /seed default reset=True combined with an unparameterised UI call means the 'Load sample data' button irreversibly wipes DB — behavior likely intentional for the demo but risky in a shared preview environment."
+}

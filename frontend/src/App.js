@@ -1,56 +1,52 @@
-import { useEffect } from "react";
-import "@/App.css";
+import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { Toaster } from "@/components/ui/sonner";
+import Sidebar from "@/components/layout/Sidebar";
+import TopBar from "@/components/layout/TopBar";
+import DashboardPage from "@/pages/DashboardPage";
+import StudentListPage from "@/pages/StudentListPage";
+import StudentDetailPage from "@/pages/StudentDetailPage";
+import AddStudentPage from "@/pages/AddStudentPage";
+import PredictPage from "@/pages/PredictPage";
+import ModelInsightsPage from "@/pages/ModelInsightsPage";
+import "@/App.css";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+function Shell() {
   return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="min-h-screen flex bg-[#F9F8F6]">
+      <Sidebar />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/students" element={<StudentListPage />} />
+            <Route path="/students/:id" element={<StudentDetailPage />} />
+            <Route path="/add" element={<AddStudentPage />} />
+            <Route path="/predict" element={<PredictPage />} />
+            <Route path="/model" element={<ModelInsightsPage />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Shell />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "#FFFFFF",
+            border: "1px solid #E5E3DB",
+            color: "#1A1A1A",
+            fontFamily: "IBM Plex Sans, sans-serif",
+          },
+        }}
+      />
+    </BrowserRouter>
+  );
+}
